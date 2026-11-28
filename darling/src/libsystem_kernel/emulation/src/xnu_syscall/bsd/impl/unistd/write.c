@@ -1,3 +1,4 @@
+#include <darling/emulation/xnu_syscall/bsd/helper/network/route_socket.h>
 #include <darling/emulation/xnu_syscall/bsd/impl/unistd/write.h>
 
 #include <stddef.h>
@@ -37,6 +38,8 @@ static long sys_write_common(int fd, const void* mem, int len, bool cancelable)
 	long bpf_ret;
 
 	if (bpf_device_fd_count && bpf_device_write(fd, mem, len, &bpf_ret))
+		return bpf_ret;
+	if (route_socket_fd_count && route_socket_write(fd, &bpf_ret))
 		return bpf_ret;
 
 	if (nosigpipe_get(fd))

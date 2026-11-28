@@ -1,3 +1,4 @@
+#include <darling/emulation/xnu_syscall/bsd/helper/network/route_socket.h>
 #include <darling/emulation/xnu_syscall/bsd/impl/unistd/read.h>
 
 #include <darling/emulation/common/base.h>
@@ -49,6 +50,8 @@ static long sys_read_common(int fd, void* mem, int len, bool cancelable)
 	long bpf_ret;
 
 	if (bpf_device_fd_count && bpf_device_read(fd, mem, len, &bpf_ret))
+		return bpf_ret;
+	if (route_socket_fd_count && route_socket_read(fd, mem, len, 0, cancelable, &bpf_ret))
 		return bpf_ret;
 
 	ret = LINUX_SYSCALL_C(cancelable, __NR_read, fd, mem, len);

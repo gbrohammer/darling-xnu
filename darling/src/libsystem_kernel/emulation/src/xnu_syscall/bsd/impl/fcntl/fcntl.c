@@ -1,3 +1,4 @@
+#include <darling/emulation/xnu_syscall/bsd/helper/network/route_socket.h>
 #include <darling/emulation/xnu_syscall/bsd/impl/fcntl/fcntl.h>
 #include <darling/emulation/common/dc_image_snapshot.h>
 
@@ -397,6 +398,7 @@ static long sys_fcntl_common(int fd, int cmd, long arg, bool cancelable)
 			if (ret >= 0) {
 				kqueue_dup(fd, ret);
 				bpf_device_dup(fd, ret);
+				route_socket_dup(fd, ret);
 				nosigpipe_dup(fd, ret);
 			}
 			break;

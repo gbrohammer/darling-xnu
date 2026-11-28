@@ -1,3 +1,4 @@
+#include <darling/emulation/xnu_syscall/bsd/helper/network/route_socket.h>
 #include <darling/emulation/xnu_syscall/bsd/impl/unistd/dup2.h>
 
 #include <darling/emulation/common/base.h>
@@ -44,6 +45,8 @@ long sys_dup2(int fd_from, int fd_to)
 			// fd_to was closed and now refers to fd_from's file.
 			bpf_device_close(fd_to);
 			bpf_device_dup(fd_from, fd_to);
+			route_socket_close(fd_to);
+			route_socket_dup(fd_from, fd_to);
 			nosigpipe_dup(fd_from, fd_to);
 		}
 	}

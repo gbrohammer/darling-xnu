@@ -1,3 +1,4 @@
+#include <darling/emulation/xnu_syscall/bsd/helper/network/route_socket.h>
 #include <darling/emulation/xnu_syscall/bsd/impl/unistd/dup.h>
 
 #include <darling/emulation/common/base.h>
@@ -23,6 +24,7 @@ long sys_dup(int fd)
 		if (ret >= 0) {
 			kqueue_dup(fd, ret);
 			bpf_device_dup(fd, ret);
+			route_socket_dup(fd, ret);
 			nosigpipe_dup(fd, ret);
 		}
 	}

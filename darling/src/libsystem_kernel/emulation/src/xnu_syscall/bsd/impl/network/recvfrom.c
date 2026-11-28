@@ -1,3 +1,4 @@
+#include <darling/emulation/xnu_syscall/bsd/helper/network/route_socket.h>
 #include <darling/emulation/xnu_syscall/bsd/impl/network/recvfrom.h>
 
 #include <stddef.h>
@@ -34,6 +35,12 @@ static long sys_recvfrom_common(int fd, void* buf, unsigned long len,
 	int ret, linux_flags;
 	struct sockaddr_fixup* fixed;
 	int capacity = (from != NULL && socklen != NULL) ? *socklen : 0;
+	long route_ret;
+	if (route_socket_fd_count && route_socket_read(fd, buf, len, flags, cancelable, &route_ret)) {
+		if (route_ret >= 0 && socklen != NULL)
+			*socklen = 0;
+		return route_ret;
+	}
 
 	linux_flags = msgflags_bsd_to_linux(flags);
 

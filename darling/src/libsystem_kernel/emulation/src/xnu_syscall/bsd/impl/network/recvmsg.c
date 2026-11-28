@@ -1,6 +1,8 @@
+#include <darling/emulation/xnu_syscall/bsd/helper/network/route_socket.h>
 #include <darling/emulation/xnu_syscall/bsd/impl/network/recvmsg.h>
 
 #include <stddef.h>
+#include <sys/uio.h>
 
 #include <darling/emulation/common/base.h>
 #include <sys/errno.h>
@@ -37,6 +39,21 @@ static long sys_recvmsg_common(int socket, struct bsd_msghdr* msg, int flags, bo
 	void* heap_control = NULL;
 	char stack_control[RECVMSG_STACK_CONTROL] __attribute__((aligned(sizeof(size_t))));
 	size_t lcontrollen;
+
+	// A routing socket's message goes into the first buffer, with no address or control data.
+	long route_ret;
+	if (route_socket_fd_count && route_socket_is(socket)) {
+		void* first = msg->msg_iovlen > 0 ? msg->msg_iov[0].iov_base : NULL;
+		unsigned long room = msg->msg_iovlen > 0 ? msg->msg_iov[0].iov_len : 0;
+		if (route_socket_read(socket, first, room, flags, cancelable, &route_ret)) {
+			if (route_ret >= 0) {
+				msg->msg_namelen = 0;
+				msg->msg_controllen = 0;
+				msg->msg_flags = 0;
+			}
+			return route_ret;
+		}
+	}
 
 	if (msg->msg_name != NULL)
 	{
